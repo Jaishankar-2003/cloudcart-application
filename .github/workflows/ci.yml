@@ -78,3 +78,38 @@ jobs:
           ignore-unfixed: true
           format: table
           exit-code: '0'
+
+  docker-security:
+    name: Docker Build and Image Security Scan
+    runs-on: ubuntu-latest
+
+    permissions:
+      contents: read
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Build backend image
+        run: docker build -t cloudcart-backend:${{ github.sha }} ./backend
+
+      - name: Build frontend image
+        run: docker build -t cloudcart-frontend:${{ github.sha }} ./frontend
+
+      - name: Scan backend image
+        uses: aquasecurity/trivy-action@v0.36.0
+        with:
+          image-ref: cloudcart-backend:${{ github.sha }}
+          scan-type: image
+          severity: HIGH,CRITICAL
+          ignore-unfixed: true
+          exit-code: '0'
+
+      - name: Scan frontend image
+        uses: aquasecurity/trivy-action@v0.36.0
+        with:
+          image-ref: cloudcart-frontend:${{ github.sha }}
+          scan-type: image
+          severity: HIGH,CRITICAL
+          ignore-unfixed: true
+          exit-code: '0'
